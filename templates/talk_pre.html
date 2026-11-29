@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html class="h-full">
+<head>
+    <title>Talk with {{ w.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .talk-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: 100%;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 h-full">
+<div class="talk-grid">
+
+    <div class="bg-zinc-900 overflow-hidden">
+        <img src="{{ url_for('static', filename='images/' + w.name + '.jpg') }}"
+             class="w-full h-full object-contain"
+             onerror="this.src='https://placehold.co/600x900/18181b/666?text=No+Image'">
+    </div>
+
+    <div class="flex flex-col p-8 overflow-y-auto" style="scrollbar-gutter: stable;">
+        <h1 class="text-4xl font-bold mb-2">{{ w.name }}</h1>
+        <p class="text-zinc-400 mb-6">Select preferences before completing the intimate moment.</p>
+
+        <!-- Size Slider -->
+        <div class="mb-8">
+            <label class="block text-sm text-zinc-400 mb-2">Girth Preference</label>
+            <div class="flex items-center gap-4">
+                <span class="text-xs text-zinc-500 w-10 text-right">thin</span>
+                <input type="range" id="girthSlider" min="0" max="2" step="1" value="1"
+                       class="flex-1 accent-emerald-600"
+                       oninput="updateBar()">
+                <span class="text-xs text-zinc-500 w-12">thick</span>
+            </div>
+            <div class="mt-3">
+                <div class="text-xs text-zinc-400 mb-1">Resulting length effect:</div>
+                <div id="lengthBar" 
+                     class="h-3 bg-emerald-600 rounded-full transition-all duration-200"
+                     style="width: 50%"></div>
+            </div>
+        </div>
+
+        <!-- Position -->
+        <div class="mb-4">
+            <label class="block text-sm text-zinc-400 mb-1">Position</label>
+            <select id="choiceA" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm">
+                <option value="">No Selection</option>
+                {% for pos in player.positions %}
+                <option value="{{ pos.name }}">{{ pos.name }}</option>
+                {% else %}
+                <option value="">No positions learned yet</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Skill -->
+        <div class="mb-6">
+            <label class="block text-sm text-zinc-400 mb-1">Skill</label>
+            <select id="choiceB" class="w-full bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm">
+                <option value="">No Selection</option>
+                {% for sk in player.skills %}
+                <option value="{{ sk.name }}">{{ sk.name }}</option>
+                {% else %}
+                <option value="">No skills learned yet</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <form method="post" action="{{ url_for('complete_choices', w_id=w.id) }}">
+            <input type="hidden" name="position" id="positionValue">
+            <input type="hidden" name="skill" id="skillValue">
+            <input type="hidden" name="girth" id="girthValue">
+
+            <div class="flex gap-4 mt-auto">
+                <button type="submit" 
+                        class="flex-1 px-6 py-4 bg-emerald-700 hover:bg-emerald-600 rounded-2xl text-lg font-medium">
+                    Confirm Choices
+                </button>
+                <a href="{{ url_for('room') }}" 
+                   class="flex-1 px-6 py-4 bg-zinc-800 hover:bg-zinc-700 rounded-2xl text-lg font-medium text-center">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function updateBar() {
+    const slider = document.getElementById('girthSlider');
+    const bar = document.getElementById('lengthBar');
+    const val = parseInt(slider.value);
+    
+    let width = 50;
+    if (val === 0) width = 75;      // thin → longer
+    else if (val === 1) width = 50;  // normal
+    else if (val === 2) width = 30;  // thick → shorter
+    
+    bar.style.width = width + '%';
+}
+
+document.querySelector('form').addEventListener('submit', function(e) {
+    const positionSelect = document.getElementById('choiceA');
+    const skillSelect = document.getElementById('choiceB');
+    const girthSlider = document.getElementById('girthSlider');
+
+    document.getElementById('positionValue').value = positionSelect.value;
+    document.getElementById('skillValue').value = skillSelect.value;
+    document.getElementById('girthValue').value = girthSlider.value;
+});
+
+// Initialize bar on load
+document.addEventListener('DOMContentLoaded', () => {
+    updateBar();
+});
+</script>
+</body>
+</html>

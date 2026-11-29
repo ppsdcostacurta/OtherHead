@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OtherHead - Bar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .bar-bg { background: linear-gradient(#1f2937, #111827); }
+        .woman-card { transition: transform 0.1s ease; }
+        .woman-card:hover { transform: scale(1.02); }
+        .modal { animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+<div class="max-w-7xl mx-auto p-6">
+    <!-- Top bar -->
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">OtherHead — The Bar</h1>
+        
+        <div class="flex gap-1">
+            {% if not game_over %}
+            <a href="{{ url_for('action', action='save') }}" 
+               class="px-3 py-1 text-sm bg-zinc-800 hover:bg-zinc-700 rounded-lg transition flex items-center gap-1">
+                <span>💾</span> <span class="hidden md:inline">Save</span>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('action', action='load') }}" 
+               class="px-3 py-1 text-sm bg-zinc-800 hover:bg-zinc-700 rounded-lg transition flex items-center gap-1">
+                <span>📂</span> <span class="hidden md:inline">Load</span>
+            </a>
+            <a href="{{ url_for('action', action='new') }}" 
+               class="px-3 py-1 text-sm bg-zinc-800 hover:bg-zinc-700 rounded-lg transition flex items-center gap-1"
+               onclick="return confirm('Start a new game? Current progress will be lost.')">
+                <span>🆕</span> <span class="hidden md:inline">New</span>
+            </a>
+            <a href="#" onclick="if(confirm('Quit game?')) window.location.href='/'" 
+               class="px-3 py-1 text-sm bg-red-900 hover:bg-red-800 rounded-lg transition flex items-center gap-1">
+                <span>🚪</span> <span class="hidden md:inline">Quit</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Compact Stats bar -->
+    <div class="flex flex-wrap gap-x-8 gap-y-1 mb-6 text-sm bg-zinc-900 px-4 py-2 rounded-xl">
+        <div><span class="text-zinc-400">Turn</span> <span class="font-mono">{{ turn }}</span></div>
+        <div><span class="text-zinc-400">Character</span> <span class="font-mono">{{ player.character }}</span></div>
+        <div><span class="text-zinc-400">Size</span> <span class="font-mono">{{ player.size }}</span></div>
+        <div>
+            <span class="text-zinc-400">Tank</span>
+            <span class="font-mono
+                {% if player.tank >= 9 %}text-red-400
+                {% elif player.tank >= 7 %}text-orange-400
+                {% endif %}">{{ player.tank }}/{{ player.tank_max }}</span>
+        </div>
+        <div>
+            <span class="text-zinc-400">Hand</span>
+            <span class="font-mono
+                {% if player.masturbate_count|default(0) >= 5 %}text-red-400
+                {% elif player.masturbate_count|default(0) >= 3 %}text-orange-400
+                {% endif %}">{{ player.masturbate_count|default(0) }}/5</span>
+        </div>
+    </div>
+
+    <!-- Women grid + Flash messages on the right -->
+    <div class="flex gap-6 mb-8">
+        <!-- Women grid (max 4 per row, max 8 women) -->
+        <div class="flex-1">
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                {% for w in women %}
+                <div onclick="window.location.href='/talk/{{ w.id }}'" 
+                     class="woman-card block bg-zinc-900 rounded-2xl overflow-hidden {% if game_over %}opacity-50{% else %}cursor-pointer hover:ring-2 hover:ring-zinc-700{% endif %} transition">
+                    <div class="aspect-[2/3] bg-zinc-800 relative">
+                        <img src="{{ url_for('static', filename='images/' + w.name + '_F.jpg') }}" 
+                             class="w-full h-full object-cover" 
+                             onerror="this.src='https://placehold.co/300x450/27251f/666?text=No+Image'">
+                        <div class="absolute bottom-0 left-0 right-0 bg-black/70 px-3 py-1.5">
+                            <div class="font-semibold text-lg">{{ w.label }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Flash messages on the right side -->
+        <div class="w-72">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                <div id="room-flashes" class="space-y-2">
+                  {% for category, message in messages %}
+                    <div class="p-3 rounded-xl text-sm {% if category == 'success' %}bg-emerald-900{% elif category == 'error' %}bg-red-900{% else %}bg-zinc-800{% endif %}">
+                      {{ message }}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+    <!-- Bottom right buttons -->
+    <div class="fixed bottom-8 right-8 flex flex-col gap-3 bg-zinc-900/95 p-2 rounded-3xl shadow-xl border border-zinc-800">
+        {% if not game_over %}
+        <a href="{{ url_for('action', action='turn') }}" 
+           class="flex items-center gap-3 px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition text-lg font-medium">
+            <span class="text-2xl">🕒</span>
+            <span>Turn</span>
+        </a>
+        <a href="{{ url_for('action', action='masturbate') }}" 
+           class="flex items-center gap-3 px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition text-lg font-medium">
+            <span class="text-2xl">✋</span>
+            <span>Masturbate</span>
+        </a>
+        <a href="{{ url_for('status') }}" 
+           class="flex items-center gap-3 px-6 py-3 bg-emerald-800 hover:bg-emerald-700 rounded-2xl transition text-lg font-medium">
+            <span class="text-2xl">📋</span>
+            <span>Status</span>
+        </a>
+        {% else %}
+        <div class="px-6 py-3 text-zinc-500 text-sm">Game Over</div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Zoom / Info Modal -->
+<div id="zoomModal" class="hidden fixed inset-0 bg-black/90 z-50 flex items-center justify-center modal">
+    <div class="max-w-6xl w-full mx-4 bg-zinc-900 rounded-3xl overflow-hidden flex">
+        <!-- Left: image -->
+        <div class="w-1/2">
+            <img id="modalImage" class="w-full h-full object-cover" 
+                 onerror="this.src='https://placehold.co/600x900/27251f/666?text=No+Image'">
+        </div>
+        
+        <!-- Right: data + controls -->
+        <div class="w-1/2 flex flex-col">
+            <div class="p-6 border-b border-zinc-800">
+                <div id="modalLabel" class="text-3xl font-bold mb-2"></div>
+                <div id="modalInfo" class="text-sm text-zinc-400 space-y-1"></div>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+                <div class="mb-4">
+                    <label class="block text-sm text-zinc-400 mb-1">Personalization adjustment</label>
+                    <input type="range" id="personalizationSlider" min="-1" max="1" step="1" value="0" class="w-full">
+                    <div class="flex justify-between text-xs text-zinc-500 mt-1">
+                        <span>-1</span><span>0</span><span>+1</span>
+                    </div>
+                    <div class="text-center text-sm mt-1">Value: <span id="persValue">0</span></div>
+                </div>
+
+                <div id="undressContainer" class="hidden mb-4">
+                    <button onclick="performUndress()" 
+                            class="px-4 py-2 bg-pink-700 hover:bg-pink-600 rounded-xl text-sm">
+                        Undress / Dress
+                    </button>
+                </div>
+
+                <div id="p2Actions" class="mt-auto flex gap-3">
+                    <button onclick="startTalkFlow()" 
+                            class="flex-1 px-6 py-3 bg-blue-700 hover:bg-blue-600 rounded-2xl text-lg font-medium">
+                        Talk
+                    </button>
+                    <button onclick="closeZoom()" 
+                            class="flex-1 px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-2xl text-lg font-medium">
+                        Return to Room
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentWId = null;
+let currentWName = null;
+let currentHasHadSex = false;
+
+function showZoom(wId, label, name, cup, ass, hasHadSex = false, wType = 'normal', grade = 5, linePref = '', sizePref = '', skillPref = '', positionPref = '') {
+    currentWId = wId;
+    currentWName = name;
+    currentHasHadSex = hasHadSex;
+
+    document.getElementById('modalLabel').innerText = label;
+
+    const img = document.getElementById('modalImage');
+    img.src = "{{ url_for('static', filename='images/') }}" + name + ".jpg";
+
+    const info = document.getElementById('modalInfo');
+    info.innerHTML = `
+        <div><span class="text-zinc-400">Grade:</span> <span class="font-mono">${grade}</span></div>
+        <div><span class="text-zinc-400">Type:</span> <span class="font-mono ${wType !== 'normal' ? 'text-amber-400' : ''}">${wType}</span></div>
+        <div><span class="text-zinc-400">Cup:</span> ${cup}    <span class="text-zinc-400">Ass:</span> ${ass}</div>
+        <div class="mt-2"><span class="text-zinc-400">line_pref:</span> ${linePref}</div>
+        <div><span class="text-zinc-400">size_pref:</span> ${sizePref}</div>
+        <div><span class="text-zinc-400">skill_pref:</span> ${skillPref}</div>
+        <div><span class="text-zinc-400">position_pref:</span> ${positionPref}</div>
+        <div class="mt-3">
+            <label class="text-xs text-zinc-400">Cup size</label>
+            <input type="range" min="0" max="4" step="1" 
+                   value="${['A','B','C','D','DD'].indexOf(cup) >= 0 ? ['A','B','C','D','DD'].indexOf(cup) : 2}" 
+                   disabled class="w-full accent-zinc-500">
+            <div class="flex justify-between text-[10px] text-zinc-500"><span>A</span><span>B</span><span>C</span><span>D</span><span>DD</span></div>
+        </div>
+        <div class="mt-2">
+            <label class="text-xs text-zinc-400">Ass</label>
+            <input type="range" min="0" max="2" step="1" 
+                   value="${ass == -1 ? 0 : ass == 0 ? 1 : 2}" 
+                   disabled class="w-full accent-zinc-500">
+            <div class="flex justify-between text-[10px] text-zinc-500"><span>Flat</span><span>Normal</span><span>Big</span></div>
+        </div>
+    `;
+
+    // Show Undress only if already had sex
+    document.getElementById('undressContainer').classList.toggle('hidden', !hasHadSex);
+
+    document.getElementById('zoomModal').classList.remove('hidden');
+    document.getElementById('zoomModal').classList.add('flex');
+}
+
+function closeZoom() {
+    const modal = document.getElementById('zoomModal');
+    modal.classList.remove('flex');
+    modal.classList.add('hidden');
+    document.getElementById('modalImage').src = '';
+}
+
+function performUndress() {
+    const img = document.getElementById('modalImage');
+    if (!img || !currentWName) return;
+    if (img.src.includes('_U.jpg')) {
+        img.src = "{{ url_for('static', filename='images/') }}" + currentWName + ".jpg";
+    } else {
+        img.src = "{{ url_for('static', filename='images/') }}" + currentWName + "_U.jpg";
+    }
+}
+
+// **** THIS IS THE KEY FIX ****
+// Go to the real server-side talk page (uses talk.html + proper line tracking + enemy/bonus effects)
+function startTalkFlow() {
+    if (currentWId) {
+        window.location.href = "/talk/" + currentWId;
+    }
+}
+
+// Personalization slider
+document.addEventListener('DOMContentLoaded', () => {
+    const persSlider = document.getElementById('personalizationSlider');
+    if (persSlider) {
+        persSlider.oninput = () => {
+            document.getElementById('persValue').innerText = persSlider.value;
+        };
+    }
+});
+
+// Close on Escape
+
+// Auto-dismiss room notifications (10s except "Time passes..." which is 5s)
+document.addEventListener('DOMContentLoaded', () => {
+    const flashContainer = document.getElementById('room-flashes');
+    if (flashContainer) {
+        const messages = flashContainer.querySelectorAll('div');
+        let timeout = 10000;
+        messages.forEach(msg => {
+            if (msg.innerText.includes('Time passes')) {
+                timeout = 5000;
+            }
+        });
+        setTimeout(() => {
+            flashContainer.style.transition = 'opacity 0.4s ease';
+            flashContainer.style.opacity = '0';
+            setTimeout(() => flashContainer.remove(), 400);
+        }, timeout);
+    }
+});
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const modal = document.getElementById('zoomModal');
+        if (!modal.classList.contains('hidden')) {
+            closeZoom();
+        }
+    }
+});
+</script>
+</body>
+</html>
+

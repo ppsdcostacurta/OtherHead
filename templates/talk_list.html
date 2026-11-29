@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html class="h-full">
+<head>
+    <title>Talk with {{ w.name }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .talk-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            height: 100%;
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 h-full">
+<div class="talk-grid">
+
+    <!-- LEFT -->
+    <div class="bg-zinc-900 overflow-hidden">
+        <img src="{{ url_for('static', filename='images/' + w.name + '.jpg') }}"
+             class="w-full h-full object-contain"
+             onerror="this.src='https://placehold.co/600x900/18181b/666?text=No+Image'">
+    </div>
+
+    <!-- RIGHT -->
+    <div class="flex flex-col p-8 overflow-y-auto" style="scrollbar-gutter: stable;">
+        <div class="mb-6">
+            <h1 class="text-4xl font-bold">{{ w.name }}</h1>
+        </div>
+
+        <h3 class="font-semibold mb-4">Choose a pickup line</h3>
+
+        {% if lines %}
+        <form method="post" class="flex-1 space-y-2">
+            {% for line in lines %}
+            <button type="submit" name="line" value="{{ line.text }}"
+                    class="w-full text-left p-4 bg-zinc-900 hover:bg-zinc-800 rounded-xl text-sm flex items-center gap-3">
+                {% if line.style == 'cheesy' %}<span class="text-xl">🧀</span>
+                {% elif line.style == 'funny' %}<span class="text-xl">😂</span>
+                {% elif line.style == 'pushy' %}<span class="text-xl">🔥</span>
+                {% else %}<span>•</span>{% endif %}
+                <span>{{ line.text }}</span>
+            </button>
+            {% endfor %}
+        </form>
+        {% else %}
+            <p class="text-zinc-400">No lines available.</p>
+        {% endif %}
+
+        <div class="mt-auto flex gap-4">
+            <a href="{{ url_for('room') }}"
+               class="flex-1 px-6 py-4 bg-zinc-800 hover:bg-zinc-700 rounded-2xl text-lg font-medium text-center">
+                Return to Room
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

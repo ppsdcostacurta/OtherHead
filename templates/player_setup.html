@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Game - Preferences</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+<div class="max-w-md mx-auto p-8">
+    <h1 class="text-3xl font-bold mb-2">New Game</h1>
+    <p class="text-zinc-400 mb-8">Choose your preferences. Matching a woman's traits gives you an advantage.</p>
+
+    <form method="post" action="{{ url_for('setup') }}">
+        <div class="mb-8">
+            <div class="text-sm text-zinc-400 mb-3">Preferred Cup Size</div>
+            <div class="space-y-2">
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_cup" value="A" class="accent-emerald-600">
+                    <span>A 🍓</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_cup" value="B" class="accent-emerald-600">
+                    <span>B 🍑🍑</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_cup" value="C" class="accent-emerald-600" checked>
+                    <span>C 🍎🍎🍎</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_cup" value="D" class="accent-emerald-600">
+                    <span>D 🍈🍈🍈🍈</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_cup" value="DD" class="accent-emerald-600">
+                    <span>DD 🍉🍉🍉🍉🍉</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="mb-8">
+            <div class="text-sm text-zinc-400 mb-3">Preferred Ass</div>
+            <div class="space-y-2">
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_ass" value="-1" class="accent-emerald-600">
+                    <span>Flat 〰️</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_ass" value="0" class="accent-emerald-600" checked>
+                    <span>Normal 🔥🔥</span>
+                </label>
+                <label class="flex items-center gap-3 p-3 bg-zinc-900 rounded-xl cursor-pointer">
+                    <input type="radio" name="pref_ass" value="1" class="accent-emerald-600">
+                    <span>Big 💥💥💥</span>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit"
+                class="w-full px-6 py-4 bg-emerald-700 hover:bg-emerald-600 rounded-2xl text-lg font-medium">
+            Start Game
+        </button>
+    </form>
+</div>
+</body>
+</html>

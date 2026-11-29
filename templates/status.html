@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Status - OtherHead</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+<div class="max-w-5xl mx-auto p-6">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold">Status</h1>
+    </div>
+
+    <div class="fixed bottom-8 right-8">
+        <a href="{{ url_for('room') }}" 
+           class="flex items-center gap-3 px-6 py-3 bg-zinc-800 hover:bg-zinc-700 rounded-2xl transition text-lg font-medium">
+            <span class="text-2xl">🚪</span>
+            <span>Close</span>
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-zinc-900 p-4 rounded-2xl">
+            <div class="text-sm text-zinc-400">Character</div>
+            <div class="text-3xl font-mono">{{ player.character }}</div>
+        </div>
+        <div class="bg-zinc-900 p-4 rounded-2xl">
+            <div class="text-sm text-zinc-400">Size</div>
+            <div class="text-3xl font-mono">{{ player.size }}</div>
+        </div>
+        <div class="bg-zinc-900 p-4 rounded-2xl">
+            <div class="text-sm text-zinc-400 mb-1">Tank</div>
+            <div class="text-3xl font-mono mb-2">{{ player.tank }}/{{ player.tank_max }}</div>
+            <div class="h-3 bg-zinc-800 rounded-full overflow-hidden">
+                <div class="h-3 bg-orange-500 transition-all" style="width: {{ (player.tank / player.tank_max * 100)|int }}%"></div>
+            </div>
+        </div>
+        <div class="bg-zinc-900 p-4 rounded-2xl">
+            <div class="text-sm text-zinc-400 mb-1">Hand Stack (Masturbate)</div>
+            <div class="text-3xl font-mono mb-2">{{ player.masturbate_count|default(0) }}/5</div>
+            <div class="h-3 bg-zinc-800 rounded-full overflow-hidden">
+                <div class="h-3 bg-red-500 transition-all" style="width: {{ ((player.masturbate_count|default(0)) / 5 * 100)|int }}%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Learned Skills & Positions -->
+    <div class="grid md:grid-cols-2 gap-6 mb-8">
+        <div>
+            <h2 class="text-xl mb-3">Skills</h2>
+            {% if player.skills %}
+                <div class="space-y-2">
+                    {% for skill in player.skills %}
+                    <div class="bg-zinc-900 px-4 py-3 rounded-xl flex justify-between">
+                        <span>{{ skill.name }}</span>
+                        <span class="text-emerald-400 text-sm">{{ skill.level }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-zinc-400">No skills learned yet.</p>
+            {% endif %}
+        </div>
+
+        <div>
+            <h2 class="text-xl mb-3">Positions</h2>
+            {% if player.positions %}
+                <div class="space-y-2">
+                    {% for pos in player.positions %}
+                    <div class="bg-zinc-900 px-4 py-3 rounded-xl flex justify-between">
+                        <span>{{ pos.name }}</span>
+                        <span class="text-emerald-400 text-sm">{{ pos.level }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-zinc-400">No positions learned yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Address Book -->
+    <div>
+        <div class="flex justify-between items-center mb-3">
+        <h2 class="text-xl">Address Book ({{ address_book|length }})</h2>
+    </div>
+        {% if address_book %}
+            <div class="bg-zinc-900 rounded-2xl overflow-hidden">
+                <table class="w-full">
+                    <thead class="bg-zinc-800">
+                        <tr>
+                            <th class="text-left px-4 py-3">Name</th>
+                            <th class="px-4 py-3 w-8">Type</th>
+                            <th class="px-4 py-3">Grade</th>
+                            <th class="px-4 py-3">Cup</th>
+                            <th class="px-4 py-3">Ass</th>
+                            <th class="px-4 py-3">Times</th>
+                            <th class="px-4 py-3 w-20">Photo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-800">
+                        {% for entry in address_book %}
+                        <tr>
+                            <td class="px-4 py-3 font-medium">{{ entry.name }}</td>
+                            <td class="px-4 py-3 text-center">
+                                {% if entry.type in ['Niner', 'Friend', 'Slave'] %}✨
+                                {% elif entry.type in ['Gang', 'Cinderella', 'StrapOn', 'Dominatrix', 'Nympho'] %}☠️
+                                {% else %}
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-center">{{ entry.original_grade }}</td>
+                            <td class="px-4 py-3 text-center">
+                                {% if entry.cup == 'A' %}🍓
+                                {% elif entry.cup == 'B' %}🍑🍑
+                                {% elif entry.cup == 'C' %}🍎🍎🍎
+                                {% elif entry.cup == 'D' %}🍈🍈🍈🍈
+                                {% elif entry.cup == 'DD' %}🍉🍉🍉🍉🍉
+                                {% else %}-
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-center">
+                                {% if entry.ass == -1 %}〰️
+                                {% elif entry.ass == 0 %}🔥🔥
+                                {% elif entry.ass == 1 %}💥💥💥
+                                {% else %}-
+                                {% endif %}
+                            </td>
+                            <td class="px-4 py-3 text-center">{{ entry.had_sex_count|default(0) }}</td>
+                            <td class="px-4 py-3">
+                                <img src="{{ url_for('static', filename='images/' + entry.name + '_F.jpg') }}" 
+                                     class="w-12 h-16 object-cover rounded border border-zinc-700" id="photo-{{ entry.name }}"
+                                     onerror="this.src='https://placehold.co/48x64/27251f/666?text=No+Image'">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-zinc-400">No contacts yet.</p>
+        {% endif %}
+    </div>
+</div>
+<script>
+
+</script>
+</body>
+</html>
